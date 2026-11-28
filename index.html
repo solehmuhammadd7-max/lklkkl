@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bulk Kick Member Discord</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#1d1f24;--muted:#6b7280;--line:#e2e5ea;--accent:#5865f2;--danger:#d92d3a;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1b1e;--card:#25262b;--text:#eceef2;--muted:#9aa0ab;--line:#373a40}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:8px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+input[type=text],input[type=password],input[type=number],select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:140px}
+button{padding:9px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.danger{background:var(--danger)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.list{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.m{display:flex;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line)}
+.m:last-child{border:0}
+.m.dis{opacity:.45}
+.m img{width:28px;height:28px;border-radius:50%;background:var(--line)}
+.m .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m .s{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+#log{font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;max-height:180px;overflow:auto;white-space:pre-wrap}
+.ok{color:#16a34a}.er{color:var(--danger)}
+</style>
+</head>
+<body>
+<main>
+<h1>Bulk Kick Member Discord</h1>
+
+<div class="card">
+  <div class="row">
+    <div><label>Bot Token</label><input id="token" type="password" placeholder="Token bot" autocomplete="off"></div>
+    <div><label>Server (Guild) ID</label><input id="guild" type="text" placeholder="ID server" inputmode="numeric"></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button id="load">Muat Member</button></div>
+  <div class="hint">Token hanya dipakai di browser kamu & tidak disimpan. Bot harus ada di server, punya izin <b>Kick Members</b>, dan <b>Server Members Intent</b> aktif di Developer Portal. Role bot harus lebih tinggi dari member yang di-kick.</div>
+</div>
+
+<div class="card" id="panel" hidden>
+  <div class="row">
+    <div><label>Cari nama / ID</label><input id="q" type="text" placeholder="ketik untuk filter"></div>
+    <div><label>Filter role</label><select id="role"><option value="">Semua role</option></select></div>
+    <div><label>Tanpa role (selain @everyone)</label><select id="norole"><option value="0">Tidak</option><option value="1">Hanya yang tanpa role</option></select></div>
+  </div>
+  <div class="row" style="margin-top:10px;align-items:center">
+    <button class="sec" id="selAll">Pilih semua (terfilter)</button>
+    <button class="sec" id="selNone">Hapus pilihan</button>
+    <div id="count" class="hint" style="flex:2"></div>
+  </div>
+  <div class="list" id="list" style="margin-top:10px"></div>
+  <label>Alasan kick (opsional, masuk audit log)</label>
+  <input id="reason" type="text" placeholder="contoh: pembersihan member">
+  <div class="row" style="margin-top:10px">
+    <div><label>Jeda antar kick (ms)</label><input id="delay" type="number" value="400" min="0"></div>
+    <div><label>Ketik <b>KICK</b> untuk konfirmasi</label><input id="confirm" type="text" placeholder="KICK" autocomplete="off"></div>
+    <div><button class="danger" id="go" disabled>Kick yang dipilih</button></div>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+  <div id="log"></div>
+</div>
+</main>
+
+<script>
+// Lewat server.js (proxy lokal) kalau dibuka via http://localhost, langsung ke Discord kalau file://
+const API=location.protocol.startsWith('http')?'/api/v10':'https://discord.com/api/v10';
+const $=id=>document.getElementById(id);
+let members=[],roles={},selected=new Set(),me=null,guildInfo=null,running=false;
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const log=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;$('log').appendChild(d);$('log').scrollTop=1e9};
+
+async function api(path,opts={}){
+  for(let i=0;i<5;i++){
+    let r;
+    try{r=await fetch(API+path,{...opts,headers:{'Authorization':'Bot '+$('token').value.trim(),...(opts.headers||{})}})}
+    catch(e){throw new Error(location.protocol.startsWith('http')?'Gagal terhubung ke Discord. Cek internet / apakah Discord bisa dibuka, dan pastikan server.js masih jalan.':'Browser memblokir request (CORS). Jalankan lewat server.js lalu buka http://localhost:3000')}
+    if(r.status===429){const j=await r.json().catch(()=>({}));const w=(j.retry_after||1)*1000+100;log('Rate limit, tunggu '+Math.ceil(w/1000)+'s...');await sleep(w);continue}
+    return r;
+  }
+  throw new Error('Terlalu banyak rate limit');
+}
+
+$('load').onclick=async()=>{
+  const g=$('guild').value.trim();
+  if(!$('token').value.trim()||!g){alert('Isi token dan Guild ID');return}
+  $('load').disabled=true;$('load').textContent='Memuat...';
+  try{
+    const [gr,rr,mr]=await Promise.all([api(`/guilds/${g}`),api(`/guilds/${g}/roles`),api('/users/@me')]);
+    if(!gr.ok)throw new Error('Gagal ambil server ('+gr.status+'). Cek token / bot sudah di server.');
+    guildInfo=await gr.json();me=await mr.json();
+    roles={};(await rr.json()).forEach(r=>roles[r.id]=r);
+    members=[];let after='0';
+    while(true){
+      const r=await api(`/guilds/${g}/members?limit=1000&after=${after}`);
+      if(!r.ok)throw new Error('Gagal ambil member ('+r.status+'). Aktifkan Server Members Intent.');
+      const b=await r.json();members.push(...b);
+      if(b.length<1000)break;after=b[b.length-1].user.id;
+    }
+    const botMember=members.find(m=>m.user.id===me.id);
+    const botTop=botMember?Math.max(0,...botMember.roles.map(id=>roles[id]?.position||0)):0;
+    members.forEach(m=>{
+      m._top=Math.max(0,...m.roles.map(id=>roles[id]?.position||0));
+      m._block=m.user.id===guildInfo.owner_id?'owner':m.user.id===me.id?'bot ini':m._top>=botTop?'role lebih tinggi':null;
+    });
+    const sel=$('role');sel.innerHTML='<option value="">Semua role</option>';
+    Object.values(roles).filter(r=>r.id!==g).sort((a,b)=>b.position-a.position).forEach(r=>sel.add(new Option(r.name,r.id)));
+    selected.clear();$('panel').hidden=false;render();
+    log(`Dimuat ${members.length} member dari "${guildInfo.name}".`,'ok');
+  }catch(e){alert(e.message)}
+  $('load').disabled=false;$('load').textContent='Muat Member';
+};
+
+function filtered(){
+  const q=$('q').value.toLowerCase().trim(),role=$('role').value,nr=$('norole').value==='1';
+  return members.filter(m=>{
+    const u=m.user,name=((m.nick||'')+' '+u.username+' '+(u.global_name||'')).toLowerCase();
+    if(q&&!name.includes(q)&&u.id!==q)return false;
+    if(role&&!m.roles.includes(role))return false;
+    if(nr&&m.roles.length)return false;
+    return true;
+  });
+}
+
+function render(){
+  const f=filtered(),L=$('list');L.innerHTML='';
+  f.slice(0,500).forEach(m=>{
+    const u=m.user,d=document.createElement('label');
+    d.className='m'+(m._block?' dis':'');d.style.margin=0;
+    const av=u.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64`:'';
+    d.innerHTML=`<input type="checkbox" ${m._block?'disabled':''} ${selected.has(u.id)?'checked':''}><img src="${av}" alt=""><div class="n"></div><div class="s"></div>`;
+    d.querySelector('.n').textContent=(m.nick||u.global_name||u.username)+(u.bot?' [BOT]':'');
+    d.querySelector('.s').textContent=m._block?('tidak bisa: '+m._block):u.id;
+    d.querySelector('input').onchange=e=>{e.target.checked?selected.add(u.id):selected.delete(u.id);upd()};
+    L.appendChild(d);
+  });
+  if(f.length>500){const t=document.createElement('div');t.className='hint';t.style.padding='8px';t.textContent=`Menampilkan 500 dari ${f.length}. Persempit filter, atau pakai "Pilih semua (terfilter)".`;L.appendChild(t)}
+  upd();
+}
+function upd(){
+  $('count').textContent=`${selected.size} dipilih • ${filtered().length} tampil • ${members.length} total`;
+  $('go').disabled=running||!selected.size||$('confirm').value.trim()!=='KICK';
+}
+['q','role','norole'].forEach(i=>$(i).oninput=render);
+$('confirm').oninput=upd;
+$('selAll').onclick=()=>{filtered().forEach(m=>{if(!m._block)selected.add(m.user.id)});render()};
+$('selNone').onclick=()=>{selected.clear();render()};
+
+$('go').onclick=async()=>{
+  const ids=[...selected];
+  if(!confirm(`Kick ${ids.length} member dari "${guildInfo.name}"? Ini tidak bisa dibatalkan (mereka bisa join lagi lewat invite).`))return;
+  running=true;upd();$('go').textContent='Berjalan...';
+  const g=$('guild').value.trim(),delay=Math.max(0,+$('delay').value||0),reason=$('reason').value.trim();
+  const headers=reason?{'X-Audit-Log-Reason':encodeURIComponent(reason)}:{};
+  let ok=0,fail=0;
+  for(let i=0;i<ids.length;i++){
+    const m=members.find(x=>x.user.id===ids[i]),nm=m?(m.nick||m.user.username):ids[i];
+    try{
+      const r=await api(`/guilds/${g}/members/${ids[i]}`,{method:'DELETE',headers});
+      if(r.ok||r.status===204){ok++;log('✓ '+nm,'ok');members=members.filter(x=>x.user.id!==ids[i]);selected.delete(ids[i])}
+      else{fail++;const j=await r.json().catch(()=>({}));log(`✗ ${nm} (${r.status}) ${j.message||''}`,'er')}
+    }catch(e){fail++;log('✗ '+nm+' '+e.message,'er')}
+    $('prog').style.width=((i+1)/ids.length*100)+'%';
+    if(delay)await sleep(delay);
+  }
+  log(`Selesai. Berhasil ${ok}, gagal ${fail}.`);
+  running=false;$('go').textContent='Kick yang dipilih';$('confirm').value='';render();
+};
+</script>
+</body>
+</html>
