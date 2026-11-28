@@ -251,7 +251,7 @@ const dnU=u=>mmap[u.id]?dn(mmap[u.id]):(u.global_name||u.username);
 const fmt=d=>new Date(d).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const hm=d=>new Date(d).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
 const snow=id=>new Date(Number(BigInt(id)>>22n)+1420070400000);
-const top=m=>Math.max(0,...m.roles.map(id=>roles[id]?.position||0));
+const topPos=m=>Math.max(0,...m.roles.map(id=>roles[id]?.position||0));
 const errMsg=async r=>{const j=await r.json().catch(()=>({}));return `${r.status} ${j.message||''}`.trim()};
 function colorOf(m){if(!m)return '';let b=null;m.roles.forEach(id=>{const r=roles[id];if(r&&r.color&&(!b||r.position>b.position))b=r});return b?'#'+b.color.toString(16).padStart(6,'0'):''}
 const manageable=r=>r.id!==G&&!r.managed&&r.position<botTop;
@@ -291,7 +291,7 @@ async function connect(){
     cats=chs.filter(c=>c.type===4).sort((a,b)=>a.position-b.position);
     channels=chs.filter(c=>c.type===0||c.type===5).sort((a,b)=>a.position-b.position);
     const bm=await api(`/guilds/${G}/members/${me.id}`);
-    if(bm.ok){const b=await bm.json();botTop=top(b)}
+    if(bm.ok){const b=await bm.json();botTop=topPos(b)}
     members=[];let after='0',memFail=false;
     while(true){
       const r=await api(`/guilds/${G}/members?limit=1000&after=${after}`);
@@ -307,7 +307,7 @@ async function connect(){
 }
 function prep(){
   mmap={};members.forEach(m=>mmap[m.user.id]=m);
-  members.forEach(m=>{m._top=top(m);m._block=m.user.id===guild.owner_id?'owner':m.user.id===me.id?'bot ini':m._top>=botTop?'role lebih tinggi':null});
+  members.forEach(m=>{m._top=topPos(m);m._block=m.user.id===guild.owner_id?'owner':m.user.id===me.id?'bot ini':m._top>=botTop?'role lebih tinggi':null});
 }
 function buildUI(){
   const s=$('srv');s.innerHTML='';
@@ -417,7 +417,7 @@ async function roleAct(method,r){
   try{
     const res=await api(`/guilds/${G}/members/${cur.user.id}/roles/${r.id}`,{method,headers:{'X-Audit-Log-Reason':encodeURIComponent('Via Bot Panel')}});
     if(res.ok){
-      cur.roles=method==='PUT'?[...cur.roles,r.id]:cur.roles.filter(x=>x!==r.id);cur._top=top(cur);
+      cur.roles=method==='PUT'?[...cur.roles,r.id]:cur.roles.filter(x=>x!==r.id);cur._top=topPos(cur);
       toast((method==='PUT'?'Role ditambahkan: ':'Role dicabut: ')+r.name);
       openProfile(cur);renderMembers();
     }else toast('Gagal: '+await errMsg(res)+' (cek izin Manage Roles & posisi role bot)',true);
