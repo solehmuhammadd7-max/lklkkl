@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bulk Kick Member Discord</title>
+<title>Discord Bot Panel</title>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--text:#1d1f24;--muted:#6b7280;--line:#e2e5ea;--accent:#5865f2;--danger:#d92d3a;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1b1e;--card:#25262b;--text:#eceef2;--muted:#9aa0ab;--line:#373a40}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:860px;margin:0 auto;padding:16px}
+main{max-width:900px;margin:0 auto;padding:16px}
 h1{font-size:20px;margin:8px 0 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
 label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
-input[type=text],input[type=password],input[type=number],select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+textarea{resize:vertical;min-height:44px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 .row>*{flex:1;min-width:140px}
 button{padding:9px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
@@ -21,37 +22,62 @@ button.sec{background:transparent;color:var(--text);border:1px solid var(--line)
 button.danger{background:var(--danger)}
 button:disabled{opacity:.5;cursor:not-allowed}
 .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
-.list{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px}
-.m{display:flex;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;background:var(--card);color:var(--text);border:1px solid var(--line)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.list{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.m{display:flex;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer;margin:0;color:var(--text);font-size:15px}
 .m:last-child{border:0}
 .m.dis{opacity:.45}
-.m img{width:28px;height:28px;border-radius:50%;background:var(--line)}
+.m.act{background:rgba(88,101,242,.15)}
+.m img,.av{width:28px;height:28px;border-radius:50%;background:var(--line);flex:none}
 .m .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m .s{font-size:12px;color:var(--muted)}
 .bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
-#log{font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;max-height:180px;overflow:auto;white-space:pre-wrap}
+#log{font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;max-height:160px;overflow:auto;white-space:pre-wrap}
 .ok{color:#16a34a}.er{color:var(--danger)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:14px;padding:2px 4px 2px 8px;margin:3px 4px 3px 0;font-size:13px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip button{padding:0 7px;background:transparent;color:var(--danger);font-size:16px;line-height:1.2}
+.prof{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.prof img{width:56px;height:56px;border-radius:50%;background:var(--line)}
+.msgs{height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg)}
+.msg{padding:5px 0;border-bottom:1px solid var(--line)}
+.msg:last-child{border:0}
+.msg .h{font-size:13px}.msg .h b{margin-right:6px}.msg .h span{color:var(--muted);font-size:12px}
+.msg .c{white-space:pre-wrap;word-break:break-word}
+.msg .rp{font-size:12px;color:var(--muted);border-left:3px solid var(--line);padding-left:6px;margin-bottom:2px}
+.msg button{padding:1px 8px;font-size:12px;margin-left:6px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<h1>Bulk Kick Member Discord</h1>
+<h1>Discord Bot Panel</h1>
 
 <div class="card">
   <div class="row">
     <div><label>Bot Token</label><input id="token" type="password" placeholder="Token bot" autocomplete="off"></div>
     <div><label>Server (Guild) ID</label><input id="guild" type="text" placeholder="ID server" inputmode="numeric"></div>
   </div>
-  <div class="row" style="margin-top:10px"><button id="load">Muat Member</button></div>
-  <div class="hint">Token hanya dipakai di browser kamu & tidak disimpan. Bot harus ada di server, punya izin <b>Kick Members</b>, dan <b>Server Members Intent</b> aktif di Developer Portal. Role bot harus lebih tinggi dari member yang di-kick.</div>
+  <div class="row" style="margin-top:10px"><button id="load">Sambungkan & Muat</button></div>
+  <div class="hint">Token tidak disimpan. Bot harus ada di server dan <b>Server Members Intent</b> + <b>Message Content Intent</b> aktif di Developer Portal. Izin bot: Kick Members, Manage Roles, View Channel, Send Messages, Read Message History.</div>
 </div>
 
-<div class="card" id="panel" hidden>
+<div id="app" hidden>
+<div class="tabs">
+  <button data-t="kick" class="on">Kick Massal</button>
+  <button data-t="role">Profil & Role</button>
+  <button data-t="chat">Chat</button>
+</div>
+
+<!-- KICK -->
+<div class="card" id="t-kick">
   <div class="row">
     <div><label>Cari nama / ID</label><input id="q" type="text" placeholder="ketik untuk filter"></div>
     <div><label>Filter role</label><select id="role"><option value="">Semua role</option></select></div>
-    <div><label>Tanpa role (selain @everyone)</label><select id="norole"><option value="0">Tidak</option><option value="1">Hanya yang tanpa role</option></select></div>
+    <div><label>Tanpa role</label><select id="norole"><option value="0">Tidak</option><option value="1">Hanya yang tanpa role</option></select></div>
   </div>
   <div class="row" style="margin-top:10px;align-items:center">
     <button class="sec" id="selAll">Pilih semua (terfilter)</button>
@@ -69,58 +95,108 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div class="bar"><i id="prog"></i></div>
   <div id="log"></div>
 </div>
+
+<!-- ROLE -->
+<div class="card" id="t-role" hidden>
+  <label>Cari member (nama / ID)</label>
+  <input id="pq" type="text" placeholder="ketik nama atau ID">
+  <div class="list" id="plist" style="margin-top:10px;max-height:240px"></div>
+  <div id="prof" style="margin-top:14px" hidden>
+    <div class="prof"><img id="pav" alt=""><div><div id="pname" style="font-weight:700"></div><div id="pinfo" class="hint" style="margin:0"></div></div></div>
+    <label>Role saat ini</label><div id="proles"></div>
+    <div class="row" style="margin-top:8px">
+      <div style="flex:3"><label>Tambah role</label><select id="padd"></select></div>
+      <div><button id="paddbtn">Tambah</button></div>
+    </div>
+    <div id="pmsg" class="hint"></div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="card" id="t-chat" hidden>
+  <div class="row">
+    <div style="flex:3"><label>Channel</label><select id="ch"></select></div>
+    <div><button class="sec" id="refresh">Refresh</button></div>
+    <div style="flex:none;min-width:auto"><label style="display:flex;gap:6px;align-items:center;margin:0 0 10px"><input type="checkbox" id="auto"> auto 5s</label></div>
+  </div>
+  <div class="msgs" id="msgs" style="margin-top:10px"></div>
+  <div id="rbar" class="hint" hidden></div>
+  <div class="row" style="margin-top:8px">
+    <div style="flex:5"><textarea id="msg" placeholder="Tulis pesan... (Enter kirim, Shift+Enter baris baru). Mention: <@IDuser>"></textarea></div>
+    <div style="min-width:90px"><button id="send">Kirim</button></div>
+  </div>
+  <div id="cmsg" class="hint"></div>
+</div>
+</div>
 </main>
 
 <script>
-// Lewat server.js (proxy lokal) kalau dibuka via http://localhost, langsung ke Discord kalau file://
 const API=location.protocol.startsWith('http')?'/api/v10':'https://discord.com/api/v10';
 const $=id=>document.getElementById(id);
-let members=[],roles={},selected=new Set(),me=null,guildInfo=null,running=false;
-
+let members=[],roles={},channels=[],me=null,guildInfo=null,botTop=0,selected=new Set(),running=false,cur=null,replyTo=null,timer=null,G='';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const log=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;$('log').appendChild(d);$('log').scrollTop=1e9};
+const avatar=u=>u.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64`:`https://cdn.discordapp.com/embed/avatars/${Number((BigInt(u.id)>>22n)%6n)}.png`;
+const dname=m=>(m.nick||m.user.global_name||m.user.username);
+const fmt=d=>new Date(d).toLocaleString('id-ID');
+const snow=id=>new Date(Number(BigInt(id)>>22n)+1420070400000);
+const errMsg=async r=>{const j=await r.json().catch(()=>({}));return `${r.status} ${j.message||''}`};
 
 async function api(path,opts={}){
   for(let i=0;i<5;i++){
     let r;
     try{r=await fetch(API+path,{...opts,headers:{'Authorization':'Bot '+$('token').value.trim(),...(opts.headers||{})}})}
-    catch(e){throw new Error(location.protocol.startsWith('http')?'Gagal terhubung ke Discord. Cek internet / apakah Discord bisa dibuka, dan pastikan server.js masih jalan.':'Browser memblokir request (CORS). Jalankan lewat server.js lalu buka http://localhost:3000')}
+    catch(e){throw new Error('Gagal terhubung ke server/Discord. Pastikan dibuka dari link Vercel.')}
     if(r.status===429){const j=await r.json().catch(()=>({}));const w=(j.retry_after||1)*1000+100;log('Rate limit, tunggu '+Math.ceil(w/1000)+'s...');await sleep(w);continue}
     return r;
   }
   throw new Error('Terlalu banyak rate limit');
 }
 
+/* ---------- connect ---------- */
 $('load').onclick=async()=>{
-  const g=$('guild').value.trim();
-  if(!$('token').value.trim()||!g){alert('Isi token dan Guild ID');return}
+  G=$('guild').value.trim();
+  if(!$('token').value.trim()||!G){alert('Isi token dan Guild ID');return}
   $('load').disabled=true;$('load').textContent='Memuat...';
   try{
-    const [gr,rr,mr]=await Promise.all([api(`/guilds/${g}`),api(`/guilds/${g}/roles`),api('/users/@me')]);
+    const [gr,rr,mr,cr]=await Promise.all([api(`/guilds/${G}`),api(`/guilds/${G}/roles`),api('/users/@me'),api(`/guilds/${G}/channels`)]);
     if(!gr.ok)throw new Error('Gagal ambil server ('+gr.status+'). Cek token / bot sudah di server.');
     guildInfo=await gr.json();me=await mr.json();
     roles={};(await rr.json()).forEach(r=>roles[r.id]=r);
+    const chs=cr.ok?await cr.json():[];
+    const cats={};chs.filter(c=>c.type===4).forEach(c=>cats[c.id]=c.name);
+    channels=chs.filter(c=>c.type===0||c.type===5).sort((a,b)=>a.position-b.position);
+    $('ch').innerHTML='';channels.forEach(c=>$('ch').add(new Option('#'+c.name+(c.parent_id&&cats[c.parent_id]?'  ('+cats[c.parent_id]+')':''),c.id)));
     members=[];let after='0';
     while(true){
-      const r=await api(`/guilds/${g}/members?limit=1000&after=${after}`);
+      const r=await api(`/guilds/${G}/members?limit=1000&after=${after}`);
       if(!r.ok)throw new Error('Gagal ambil member ('+r.status+'). Aktifkan Server Members Intent.');
       const b=await r.json();members.push(...b);
       if(b.length<1000)break;after=b[b.length-1].user.id;
     }
-    const botMember=members.find(m=>m.user.id===me.id);
-    const botTop=botMember?Math.max(0,...botMember.roles.map(id=>roles[id]?.position||0)):0;
+    const bm=members.find(m=>m.user.id===me.id);
+    botTop=bm?Math.max(0,...bm.roles.map(id=>roles[id]?.position||0)):0;
     members.forEach(m=>{
       m._top=Math.max(0,...m.roles.map(id=>roles[id]?.position||0));
       m._block=m.user.id===guildInfo.owner_id?'owner':m.user.id===me.id?'bot ini':m._top>=botTop?'role lebih tinggi':null;
     });
     const sel=$('role');sel.innerHTML='<option value="">Semua role</option>';
-    Object.values(roles).filter(r=>r.id!==g).sort((a,b)=>b.position-a.position).forEach(r=>sel.add(new Option(r.name,r.id)));
-    selected.clear();$('panel').hidden=false;render();
-    log(`Dimuat ${members.length} member dari "${guildInfo.name}".`,'ok');
+    Object.values(roles).filter(r=>r.id!==G).sort((a,b)=>b.position-a.position).forEach(r=>sel.add(new Option(r.name,r.id)));
+    selected.clear();cur=null;$('prof').hidden=true;$('app').hidden=false;
+    renderKick();renderPeople();
+    log(`Dimuat ${members.length} member, ${channels.length} channel dari "${guildInfo.name}".`,'ok');
   }catch(e){alert(e.message)}
-  $('load').disabled=false;$('load').textContent='Muat Member';
+  $('load').disabled=false;$('load').textContent='Sambungkan & Muat';
 };
 
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['kick','role','chat'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);
+  if(b.dataset.t==='chat')loadMsgs();
+});
+
+/* ---------- KICK ---------- */
 function filtered(){
   const q=$('q').value.toLowerCase().trim(),role=$('role').value,nr=$('norole').value==='1';
   return members.filter(m=>{
@@ -131,51 +207,150 @@ function filtered(){
     return true;
   });
 }
-
-function render(){
+function renderKick(){
   const f=filtered(),L=$('list');L.innerHTML='';
   f.slice(0,500).forEach(m=>{
     const u=m.user,d=document.createElement('label');
-    d.className='m'+(m._block?' dis':'');d.style.margin=0;
-    const av=u.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64`:'';
-    d.innerHTML=`<input type="checkbox" ${m._block?'disabled':''} ${selected.has(u.id)?'checked':''}><img src="${av}" alt=""><div class="n"></div><div class="s"></div>`;
-    d.querySelector('.n').textContent=(m.nick||u.global_name||u.username)+(u.bot?' [BOT]':'');
+    d.className='m'+(m._block?' dis':'');
+    d.innerHTML=`<input type="checkbox" ${m._block?'disabled':''} ${selected.has(u.id)?'checked':''}><img src="${avatar(u)}" alt=""><div class="n"></div><div class="s"></div>`;
+    d.querySelector('.n').textContent=dname(m)+(u.bot?' [BOT]':'');
     d.querySelector('.s').textContent=m._block?('tidak bisa: '+m._block):u.id;
-    d.querySelector('input').onchange=e=>{e.target.checked?selected.add(u.id):selected.delete(u.id);upd()};
+    d.querySelector('input').onchange=e=>{e.target.checked?selected.add(u.id):selected.delete(u.id);updKick()};
     L.appendChild(d);
   });
   if(f.length>500){const t=document.createElement('div');t.className='hint';t.style.padding='8px';t.textContent=`Menampilkan 500 dari ${f.length}. Persempit filter, atau pakai "Pilih semua (terfilter)".`;L.appendChild(t)}
-  upd();
+  updKick();
 }
-function upd(){
+function updKick(){
   $('count').textContent=`${selected.size} dipilih • ${filtered().length} tampil • ${members.length} total`;
   $('go').disabled=running||!selected.size||$('confirm').value.trim()!=='KICK';
 }
-['q','role','norole'].forEach(i=>$(i).oninput=render);
-$('confirm').oninput=upd;
-$('selAll').onclick=()=>{filtered().forEach(m=>{if(!m._block)selected.add(m.user.id)});render()};
-$('selNone').onclick=()=>{selected.clear();render()};
-
+['q','role','norole'].forEach(i=>$(i).oninput=renderKick);
+$('confirm').oninput=updKick;
+$('selAll').onclick=()=>{filtered().forEach(m=>{if(!m._block)selected.add(m.user.id)});renderKick()};
+$('selNone').onclick=()=>{selected.clear();renderKick()};
 $('go').onclick=async()=>{
   const ids=[...selected];
-  if(!confirm(`Kick ${ids.length} member dari "${guildInfo.name}"? Ini tidak bisa dibatalkan (mereka bisa join lagi lewat invite).`))return;
-  running=true;upd();$('go').textContent='Berjalan...';
-  const g=$('guild').value.trim(),delay=Math.max(0,+$('delay').value||0),reason=$('reason').value.trim();
+  if(!confirm(`Kick ${ids.length} member dari "${guildInfo.name}"? Tidak bisa dibatalkan (mereka bisa join lagi lewat invite).`))return;
+  running=true;updKick();$('go').textContent='Berjalan...';
+  const delay=Math.max(0,+$('delay').value||0),reason=$('reason').value.trim();
   const headers=reason?{'X-Audit-Log-Reason':encodeURIComponent(reason)}:{};
   let ok=0,fail=0;
   for(let i=0;i<ids.length;i++){
-    const m=members.find(x=>x.user.id===ids[i]),nm=m?(m.nick||m.user.username):ids[i];
+    const m=members.find(x=>x.user.id===ids[i]),nm=m?dname(m):ids[i];
     try{
-      const r=await api(`/guilds/${g}/members/${ids[i]}`,{method:'DELETE',headers});
-      if(r.ok||r.status===204){ok++;log('✓ '+nm,'ok');members=members.filter(x=>x.user.id!==ids[i]);selected.delete(ids[i])}
-      else{fail++;const j=await r.json().catch(()=>({}));log(`✗ ${nm} (${r.status}) ${j.message||''}`,'er')}
+      const r=await api(`/guilds/${G}/members/${ids[i]}`,{method:'DELETE',headers});
+      if(r.ok){ok++;log('✓ '+nm,'ok');members=members.filter(x=>x.user.id!==ids[i]);selected.delete(ids[i])}
+      else{fail++;log(`✗ ${nm} (${await errMsg(r)})`,'er')}
     }catch(e){fail++;log('✗ '+nm+' '+e.message,'er')}
     $('prog').style.width=((i+1)/ids.length*100)+'%';
     if(delay)await sleep(delay);
   }
   log(`Selesai. Berhasil ${ok}, gagal ${fail}.`);
-  running=false;$('go').textContent='Kick yang dipilih';$('confirm').value='';render();
+  running=false;$('go').textContent='Kick yang dipilih';$('confirm').value='';renderKick();renderPeople();
 };
+
+/* ---------- PROFIL & ROLE ---------- */
+function renderPeople(){
+  const q=$('pq').value.toLowerCase().trim(),L=$('plist');L.innerHTML='';
+  const f=members.filter(m=>{const u=m.user;return !q||((m.nick||'')+' '+u.username+' '+(u.global_name||'')).toLowerCase().includes(q)||u.id===q});
+  f.slice(0,100).forEach(m=>{
+    const d=document.createElement('div');d.className='m'+(cur&&cur.user.id===m.user.id?' act':'');
+    d.innerHTML=`<img src="${avatar(m.user)}" alt=""><div class="n"></div><div class="s"></div>`;
+    d.querySelector('.n').textContent=dname(m)+(m.user.bot?' [BOT]':'');
+    d.querySelector('.s').textContent='@'+m.user.username;
+    d.onclick=()=>{cur=m;$('pmsg').textContent='';renderProfile();renderPeople()};
+    L.appendChild(d);
+  });
+  if(f.length>100){const t=document.createElement('div');t.className='hint';t.style.padding='8px';t.textContent=`Menampilkan 100 dari ${f.length}. Persempit pencarian.`;L.appendChild(t)}
+}
+$('pq').oninput=renderPeople;
+const manageable=r=>r.id!==G&&!r.managed&&r.position<botTop;
+function renderProfile(){
+  if(!cur)return;const u=cur.user;$('prof').hidden=false;
+  $('pav').src=avatar(u);
+  $('pname').textContent=dname(cur)+(u.bot?' [BOT]':'');
+  $('pinfo').textContent=`@${u.username} • ID ${u.id} • bergabung ${cur.joined_at?fmt(cur.joined_at):'-'} • akun dibuat ${fmt(snow(u.id))}`
+    +(cur.communication_disabled_until&&new Date(cur.communication_disabled_until)>new Date()?' • TIMEOUT s/d '+fmt(cur.communication_disabled_until):'');
+  const box=$('proles');box.innerHTML='';
+  const rs=cur.roles.map(id=>roles[id]).filter(Boolean).sort((a,b)=>b.position-a.position);
+  if(!rs.length)box.innerHTML='<span class="hint">Tidak ada role</span>';
+  rs.forEach(r=>{
+    const c=document.createElement('span');c.className='chip';
+    c.innerHTML='<i></i><span></span>';
+    c.querySelector('i').style.background=r.color?'#'+r.color.toString(16).padStart(6,'0'):'#99aab5';
+    c.querySelector('span').textContent=r.name;
+    if(manageable(r)){const x=document.createElement('button');x.textContent='×';x.title='Cabut role';x.onclick=()=>roleAct('DELETE',r);c.appendChild(x)}
+    else c.style.paddingRight='8px';
+    box.appendChild(c);
+  });
+  const sel=$('padd');sel.innerHTML='';
+  Object.values(roles).filter(r=>manageable(r)&&!cur.roles.includes(r.id)).sort((a,b)=>b.position-a.position).forEach(r=>sel.add(new Option(r.name,r.id)));
+  $('paddbtn').disabled=!sel.options.length;
+}
+async function roleAct(method,r){
+  if(method==='DELETE'&&!confirm(`Cabut role "${r.name}" dari ${dname(cur)}?`))return;
+  $('pmsg').textContent='Memproses...';
+  try{
+    const reason=encodeURIComponent('Via Bot Panel');
+    const res=await api(`/guilds/${G}/members/${cur.user.id}/roles/${r.id}`,{method,headers:{'X-Audit-Log-Reason':reason}});
+    if(res.ok){
+      cur.roles=method==='PUT'?[...cur.roles,r.id]:cur.roles.filter(x=>x!==r.id);
+      cur._top=Math.max(0,...cur.roles.map(id=>roles[id]?.position||0));
+      $('pmsg').className='hint ok';$('pmsg').textContent=(method==='PUT'?'Role ditambahkan: ':'Role dicabut: ')+r.name;
+      renderProfile();
+    }else{$('pmsg').className='hint er';$('pmsg').textContent='Gagal: '+await errMsg(res)+' (cek izin Manage Roles & posisi role bot)'}
+  }catch(e){$('pmsg').className='hint er';$('pmsg').textContent=e.message}
+}
+$('paddbtn').onclick=()=>{const r=roles[$('padd').value];if(r&&cur)roleAct('PUT',r)};
+
+/* ---------- CHAT ---------- */
+const mname=id=>{const m=members.find(x=>x.user.id===id);return m?dname(m):id};
+const resolveMentions=t=>(t||'').replace(/<@!?(\d+)>/g,(_,id)=>'@'+mname(id)).replace(/<#(\d+)>/g,(_,id)=>'#'+(channels.find(c=>c.id===id)?.name||id)).replace(/<@&(\d+)>/g,(_,id)=>'@'+(roles[id]?.name||id));
+async function loadMsgs(){
+  const ch=$('ch').value;if(!ch)return;
+  try{
+    const r=await api(`/channels/${ch}/messages?limit=50`);
+    if(!r.ok){$('cmsg').className='hint er';$('cmsg').textContent='Gagal baca channel: '+await errMsg(r);return}
+    $('cmsg').textContent='';
+    const list=(await r.json()).reverse(),box=$('msgs');
+    const stick=box.scrollTop+box.clientHeight>=box.scrollHeight-40;
+    box.innerHTML='';
+    list.forEach(m=>{
+      const d=document.createElement('div');d.className='msg';
+      const h=document.createElement('div');h.className='h';
+      const b=document.createElement('b');b.textContent=m.author.global_name||m.author.username;
+      const t=document.createElement('span');t.textContent=fmt(m.timestamp);
+      const rb=document.createElement('button');rb.className='sec';rb.textContent='Reply';rb.onclick=()=>{replyTo=m;$('rbar').hidden=false;$('rbar').textContent='Membalas '+(m.author.global_name||m.author.username)+': '+resolveMentions(m.content).slice(0,60)+'  (klik di sini untuk batal)';$('msg').focus()};
+      h.append(b,t,rb);d.appendChild(h);
+      if(m.referenced_message){const p=document.createElement('div');p.className='rp';p.textContent='↪ '+(m.referenced_message.author.global_name||m.referenced_message.author.username)+': '+resolveMentions(m.referenced_message.content).slice(0,80);d.appendChild(p)}
+      const c=document.createElement('div');c.className='c';
+      let txt=resolveMentions(m.content);
+      if(m.attachments&&m.attachments.length)txt+=(txt?'\n':'')+m.attachments.map(a=>'[lampiran: '+a.filename+']').join(' ');
+      if(!txt&&m.embeds&&m.embeds.length)txt='[embed]';
+      c.textContent=txt;d.appendChild(c);box.appendChild(d);
+    });
+    if(stick)box.scrollTop=box.scrollHeight;
+  }catch(e){$('cmsg').className='hint er';$('cmsg').textContent=e.message}
+}
+$('rbar').onclick=()=>{replyTo=null;$('rbar').hidden=true};
+$('ch').onchange=()=>{replyTo=null;$('rbar').hidden=true;$('msgs').innerHTML='';loadMsgs()};
+$('refresh').onclick=loadMsgs;
+$('auto').onchange=e=>{clearInterval(timer);if(e.target.checked)timer=setInterval(()=>{if(!$('t-chat').hidden)loadMsgs()},5000)};
+async function sendMsg(){
+  const ch=$('ch').value,text=$('msg').value.trim();if(!ch||!text)return;
+  $('send').disabled=true;
+  try{
+    const body={content:text};
+    if(replyTo)body.message_reference={message_id:replyTo.id,fail_if_not_exists:false};
+    const r=await api(`/channels/${ch}/messages`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.ok){$('msg').value='';replyTo=null;$('rbar').hidden=true;$('cmsg').textContent='';await loadMsgs();$('msgs').scrollTop=$('msgs').scrollHeight}
+    else{$('cmsg').className='hint er';$('cmsg').textContent='Gagal kirim: '+await errMsg(r)}
+  }catch(e){$('cmsg').className='hint er';$('cmsg').textContent=e.message}
+  $('send').disabled=false;
+}
+$('send').onclick=sendMsg;
+$('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}};
 </script>
 </body>
 </html>
