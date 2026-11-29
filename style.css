@@ -280,3 +280,7 @@ hr.sp{border:0;border-top:1px solid var(--line);margin:28px 0 8px}
 .rr .btn{padding:5px 12px;font-size:13px}
 .k .btn{padding:5px 12px;font-size:13px}
 .k small{color:var(--muted)}
+
+.sym{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.sym button{background:var(--sel);color:var(--text);border-radius:6px;padding:2px 8px;font-size:15px;line-height:1.5;transition:transform .12s,background .12s}
+.sym button:hover{background:var(--accent);color:#fff;transform:translateY(-2px)}

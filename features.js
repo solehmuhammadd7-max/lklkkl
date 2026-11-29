@@ -10,7 +10,13 @@ const SLOW=[[0,'Mati'],[5,'5 detik'],[10,'10 detik'],[15,'15 detik'],[30,'30 det
 const ARCH=[[60,'1 jam'],[1440,'24 jam'],[4320,'3 hari'],[10080,'1 minggu']];
 const EMO=['👍','👎','❤️','😂','😮','😢','😡','🎉','🔥','👀','✅','❌','🙏','💯','🤔','👏','😍','🥳','😎','🤝','⭐','💀','😅','🫡'];
 const PERMS=[['Administrator',3],['Lihat channel',10],['Kelola channel',4],['Kelola role',28],['Kelola server',5],['Buat undangan',0],['Ganti nickname',26],['Kelola nickname',27],['Kick member',1],['Ban member',2],['Timeout member',40],['Kirim pesan',11],['Kirim pesan di thread',38],['Buat thread publik',35],['Buat thread privat',36],['Kelola thread',34],['Sematkan link (embed)',14],['Lampirkan file',15],['Tambah reaksi',6],['Mention @everyone',17],['Kelola pesan',13],['Baca riwayat pesan',16],['Kelola webhook',29],['Lihat audit log',7],['Hubungkan (suara)',20],['Bicara (suara)',21]];
-const chName=v=>v.toLowerCase().replace(/\s+/g,'-').replace(/[^\p{L}\p{N}\-_]/gu,'').slice(0,100);
+const chName=v=>Array.from(v.trim().toLowerCase().replace(/\s+/g,'-')).slice(0,100).join('');
+const SYM=['〔','〕','『','』','┃','｜','・','🔔','📢','📣','💬','📌','📜','🎮','🎫','🎉','⭐','🔊','🛡','📁'];
+function symBar(inp){
+  const w=el('div','sym');
+  SYM.forEach(x=>{const b=el('button','',x);b.type='button';b.title='Sisipkan '+x;b.onclick=()=>{const a=inp.selectionStart==null?inp.value.length:inp.selectionStart,z=inp.selectionEnd==null?a:inp.selectionEnd;inp.value=inp.value.slice(0,a)+x+inp.value.slice(z);const p=a+x.length;inp.focus();try{inp.setSelectionRange(p,p)}catch(e){}};w.appendChild(b)});
+  return w;
+}
 
 /* ----- helper API & UI ----- */
 async function call(method,path,body,reason){
@@ -142,12 +148,13 @@ function createChannel(parent,forceType){
   let ty,nm,pr,tp,sm,nsfw,wP,wT,wS;
   modal('Buat Channel',b=>{
     ty=mkSelect([[0,'# Teks'],[5,'📢 Pengumuman'],[2,'🔊 Suara'],[13,'🎙 Stage'],[15,'💬 Forum'],[16,'🖼 Media'],[4,'📁 Kategori']],forceType||0);
-    nm=mkInput('text','','nama-channel',100);
+    nm=mkInput('text','','〔🔔〕nama-channel',100);
     pr=mkSelect([['','(Tanpa kategori)'],...cats.map(k=>[k.id,k.name])],parent||'');
     tp=mkInput('text','','Topik / deskripsi (opsional)',1024);
     sm=mkSelect(SLOW,0);nsfw=mkCheck('Batasan usia (NSFW)',false);
     wP=mkField('Kategori',pr);wT=mkField('Topik / panduan',tp);wS=mkField('Slowmode',sm);
-    b.append(mkField('Tipe channel',ty),mkField('Nama',nm),wP,wT,wS,nsfw);
+    const wN=mkField('Nama',nm,'Emoji dan simbol didukung. Spasi otomatis jadi “-” untuk channel teks.');wN.appendChild(symBar(nm));
+    b.append(mkField('Tipe channel',ty),wN,wP,wT,wS,nsfw);
     const upd=()=>{const t=+ty.value,txt=[0,5,15,16].includes(t);wP.style.display=t===4?'none':'';wT.style.display=wS.style.display=nsfw.style.display=txt?'':'none'};
     ty.onchange=upd;upd();
   },[{label:'Batal',cls:'sec',fn:()=>{}},{label:'Buat Channel',fn:async()=>{
@@ -168,7 +175,7 @@ function editChannel(c){
   const th=isThread(c),cat=c.type===4,fm=isForum(c),txt=[0,5,15,16].includes(c.type);
   const F={},rows=[];let tagSel=new Set(c.applied_tags||[]);
   modal((th?'Pengaturan Thread':cat?'Pengaturan Kategori':'Pengaturan Channel')+' — '+c.name,b=>{
-    F.name=mkInput('text',c.name,'',100);b.appendChild(mkField('Nama',F.name));
+    F.name=mkInput('text',c.name,'',100);{const wN=mkField('Nama',F.name);wN.appendChild(symBar(F.name));b.appendChild(wN)}
     if(txt){F.topic=mkInput('text',c.topic||'','',1024);b.appendChild(mkField(fm?'Panduan postingan':'Topik',F.topic))}
     if(!th&&!cat){F.parent=mkSelect([['','(Tanpa kategori)'],...cats.map(k=>[k.id,k.name])],c.parent_id||'');b.appendChild(mkField('Kategori',F.parent))}
     if(txt||th){F.slow=mkSelect(SLOW,c.rate_limit_per_user||0);b.appendChild(mkField('Slowmode',F.slow))}
